@@ -2,7 +2,7 @@ name: Provjera
 
 on:
   push:
-    paths-ignore: ["sazeci/**"]
+    paths-ignore: ["sazeci/**", "naslovi/**"]
   workflow_dispatch:
 
 permissions:

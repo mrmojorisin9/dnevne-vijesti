@@ -1,0 +1,34 @@
+name: Spremanje naslova
+
+# Samo sprema naslove iz RSS-a za idući sažetak. Ne zove Claude i ne izrađuje sažetak.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: naslovi
+
+jobs:
+  naslovi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m vijesti --spremi-naslove
+      - name: Spremi naslove u repozitorij
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A naslovi
+          git diff --cached --quiet || git commit -m "Naslovi $(date -u +'%F %H:%M') UTC"
+          git pull --rebase
+          git push

@@ -28,6 +28,10 @@ nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 article, .dalje { border-top: 1px solid var(--crta); padding: 1.4rem 0; }
 article p, .dalje ul { margin: 0 0 .5rem; }
 .arhiva { padding-left: 1.2rem; }
+.signali { border-top: 1px solid var(--crta); padding: 1.4rem 0 0; }
+.signali > p { color: var(--blijedo); margin: 0; }
+.signali article { border: 0; padding: 1rem 0; }
+.signali h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 .4rem; }
 footer { border-top: 1px solid var(--crta); padding-top: 1rem; }
 """
 
@@ -63,6 +67,24 @@ def stranica(naslov: str, tijelo: str) -> str:
 """
 
 
+def izvori_html(prica: dict) -> str:
+    izvori = ", ".join(f'<a href="{escape(i["url"])}" rel="noopener noreferrer">{escape(i["naziv"])}</a>'
+                       for i in prica["izvori"])
+    return f'<p class="izvor">Izvor: {izvori}</p>'
+
+
+def signali_html(signali: list[dict]) -> str:
+    polja = (("sto_je_novo", "Što je novo"), ("tko_stoji_iza", "Tko stoji iza toga"),
+             ("rizici", "Rizici"), ("sto_bi_potvrdilo", "Što bi potvrdilo da je ozbiljno"))
+    stavke = "\n".join(
+        f'<article>\n<h3>{escape(s["naslov"])}</h3>\n'
+        + "".join(f"<p><strong>{oznaka}:</strong> {escape(s[polje])}</p>\n" for polje, oznaka in polja)
+        + f"{izvori_html(s)}\n</article>" for s in signali)
+    return (f'<section class="signali">\n<h2>Rani signali</h2>\n<p>Još malo poznate stvari koje bi mogle postati '
+            f'važne. Većina takvih ne uspije, pa su povod za provjeru, a ne preporuka za ulaganje.</p>\n'
+            f'{stavke}\n</section>')
+
+
 def sazetak_html(dan: str, s: dict, prethodni: str | None, sljedeci: str | None) -> str:
     naslov = f"Dnevni sažetak – {hrvatski_datum(dan)}"
     veze = ['<a href="index.html">Najnoviji</a>', '<a href="arhiva.html">Arhiva</a>']
@@ -73,10 +95,10 @@ def sazetak_html(dan: str, s: dict, prethodni: str | None, sljedeci: str | None)
     veze.append(veza_za_pokretanje())
     dijelovi = [f"<nav>{''.join(veze)}</nav>", f"<h1>{naslov}</h1>", f'<p class="uvod">{escape(s["uvod"])}</p>']
     for v in s["vijesti"]:
-        izvori = ", ".join(f'<a href="{escape(i["url"])}" rel="noopener noreferrer">{escape(i["naziv"])}</a>'
-                           for i in v["izvori"])
         dijelovi.append(f'<article>\n<h2>{escape(v["naslov"])}</h2>\n<p>{escape(v["sazetak"])}</p>\n'
-                        f'<p class="izvor">Izvor: {izvori}</p>\n</article>')
+                        f'{izvori_html(v)}\n</article>')
+    if s.get("rani_signali"):
+        dijelovi.append(signali_html(s["rani_signali"]))
     if s["sto_pratiti_dalje"]:
         stavke = "".join(f"<li>{escape(x)}</li>" for x in s["sto_pratiti_dalje"])
         dijelovi.append(f'<section class="dalje"><h2>Što pratiti dalje</h2><ul>{stavke}</ul></section>')

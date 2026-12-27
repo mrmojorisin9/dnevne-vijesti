@@ -1,13 +1,16 @@
 # Dnevne vijesti
 
 Na zahtjev, GitHub Actions dohvaća RSS izvore, Claude odabire 5–10 najvažnijih vijesti i piše sažetak
-na hrvatskom, a rezultat se objavljuje kao web-stranica s arhivom. Ništa se ne pokreće automatski, a sustav
-ne ovisi ni o jednom računalu.
+na hrvatskom, a rezultat se objavljuje kao web-stranica s arhivom. Uz vijesti izdvaja do tri rana signala: još
+malo poznate stvari koje bi mogle postati važne. Sustav ne ovisi ni o jednom računalu.
+
+Automatski se, svakih šest sati, spremaju samo naslovi iz RSS-a, bez Claudea i bez troška. Sažetak nastaje samo
+na zahtjev.
 
 ## Novi sažetak
 
 Na web-stranici klikni **Izradi novi sažetak**, a zatim na GitHubu **Run workflow** (treba prijava na GitHub).
-Kad pokretanje završi, osvježi stranicu. Sažetak obuhvaća vijesti od prethodnog sažetka, najviše tri dana unatrag.
+Kad pokretanje završi, osvježi stranicu. Sažetak obuhvaća vijesti od prethodnog sažetka, najviše tjedan dana unatrag.
 Ako ga isti dan pokreneš ponovno, novi zamjenjuje raniji.
 
 ## Postavljanje (jednom)
@@ -25,13 +28,14 @@ Stranica je zatim na `https://mrmojorisin9.github.io/dnevne-vijesti/`.
 
 | Korak | Datoteka |
 |---|---|
-| Dohvat RSS-a, uklanjanje duplikata, tekst članaka | `vijesti/dohvat.py` |
+| Dohvat RSS-a, spremanje naslova, tekst članaka | `vijesti/dohvat.py` |
 | Odabir vijesti i pisanje sažetka (Claude API) | `vijesti/claude.py` |
 | Izrada web-stranice | `vijesti/prikaz.py` |
-| Izvori, teme, broj vijesti, modeli | `config.yaml` |
+| Izvori, teme, broj vijesti i signala, modeli | `config.yaml` |
 | Pokretanje na zahtjev i objava | `.github/workflows/dnevni-sazetak.yml` |
+| Spremanje naslova svakih šest sati | `.github/workflows/naslovi.yml` |
 
-Sažeci se čuvaju u `sazeci/*.json`. Poveznice na izvore uvijek dolaze iz RSS-a, a ne od modela.
+Sažeci se čuvaju u `sazeci/*.json`, a naslovi zadnjih tjedan dana u `naslovi/*.json`. Poveznice na izvore uvijek dolaze iz RSS-a, a ne od modela.
 Ako neki izvor ne radi, sažetak svejedno izlazi, a izvor se navodi u podnožju.
 Ako cijelo pokretanje ne uspije, GitHub šalje e-mail, a stranica zadržava prethodni sažetak.
 
@@ -47,6 +51,7 @@ Claude Consoleu isključi automatsku nadoplatu (auto-reload): tada se ne može p
 ```bash
 pip install -r requirements.txt
 python -m vijesti --samo-dohvat     # popis dohvaćenih vijesti, bez troška
+python -m vijesti --spremi-naslove  # spremi nove naslove, bez troška
 python -m vijesti                   # cijeli sažetak, treba ANTHROPIC_API_KEY
 python -m vijesti --samo-stranica   # ponovno izradi stranicu iz spremljenih sažetaka
 pip install pytest && python -m pytest

@@ -56,7 +56,7 @@ def mapa(tmp_path, monkeypatch):
     postavke = {
         "vremenska_zona": "Europe/Zagreb", "model_odabir": "claude-haiku-5-5", "model_sazetak": "claude-sonnet-5-6",
         "model_pricuva": "claude-haiku-5-5", "mjesecni_limit_usd": 2.5, "cijene": CIJENE,
-        "broj_vijesti": {"najmanje": 1, "najvise": 2}, "teme": "AI",
+        "broj_vijesti": {"najmanje": 1, "najvise": 2}, "najvise_signala": 1, "teme": "AI",
         "izvori": [{"naziv": "A", "url": "https://a/rss"}, {"naziv": "B", "url": "https://b/rss"}]}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(postavke))
     svjeze = SADA - timedelta(hours=3)
@@ -74,10 +74,21 @@ def mapa(tmp_path, monkeypatch):
     return tmp_path, stranice
 
 
-ODABIR = (json.dumps({"price": [{"id_vijesti": [1, 0, 99]}]}), "end_turn")
+def odabir(price, signali=()):
+    return json.dumps({"price": [{"id_vijesti": p} for p in price],
+                       "rani_signali": [{"id_vijesti": p} for p in signali]}), "end_turn"
+
+
+def signal(id_price, naslov):
+    return {"id_price": id_price, "naslov": naslov, "sto_je_novo": "Novo <i>.", "tko_stoji_iza": "Nije navedeno.",
+            "rizici": "Rizik.", "sto_bi_potvrdilo": "Potvrda."}
+
+
+ODABIR = odabir([[1, 0, 99]])
 SAZETAK = (json.dumps({"uvod": "Uvod.", "sto_pratiti_dalje": ["Prati ovo."], "vijesti": [
     {"id_price": 0, "naslov": "Naslov <b>", "sazetak": "Tekst [klik](http://zlo)."},
-    {"id_price": 7, "naslov": "Izmišljena", "sazetak": "."}]}), "end_turn")
+    {"id_price": 7, "naslov": "Izmišljena", "sazetak": "."}],
+    "rani_signali": [signal(0, "Vijest kao signal"), signal(1, "Signal")]}), "end_turn")
 
 
 def test_cijeli_tijek(mapa, api):
@@ -105,11 +116,57 @@ def test_cijeli_tijek(mapa, api):
         glavni.pokreni(put, klijent=klijent, sada=SADA + timedelta(days=1))
 
 
+def test_rani_signali(mapa, api):
+    put, _ = mapa
+    klijent, odgovori, zahtjevi = api
+    # Vijest 0 već je u pričama, pa u signalu ostaje samo vijest 1.
+    odgovori += [odabir([[0]], [[0], [0, 1]]), SAZETAK]
+    glavni.pokreni(put, klijent=klijent, sada=SADA)
+    signali = json.loads((put / "sazeci/2026-12-27.json").read_text())["rani_signali"]
+    assert [(s["naslov"], [i["url"] for i in s["izvori"]]) for s in signali] == [("Signal", ["https://x.com/2_(a)"])]
+    tekst = (put / "stranica/index.html").read_text()
+    assert "Rani signali" in tekst and "Novo &lt;i&gt;." in tekst and "Vijest kao signal" not in tekst
+    assert '"rubrika": "rani signal"' in zahtjevi[1][1]["messages"][0]["content"]
+    with pytest.raises(RuntimeError, match="Nema novih"):  # objavljeni signal ne ponavlja se
+        glavni.pokreni(put, klijent=klijent, sada=SADA + timedelta(days=1))
+
+
+def test_spremljeni_naslovi(mapa, api):
+    put, stranice = mapa
+    klijent, odgovori, zahtjevi = api
+    odgovori += [ODABIR, SAZETAK]
+    glavni.spremi_naslove(put, SADA)
+    glavni.pokreni(put, klijent=klijent, sada=SADA)
+
+    # Vijest objavljena prije sažetka, a viđena tek poslije, čeka idući iako je nestala iz RSS-a.
+    stranice["https://a/rss"] = rss(("Kasna", "https://x.com/3", SADA - timedelta(hours=9), "opis kasne"))
+    glavni.spremi_naslove(put, SADA + timedelta(hours=6))
+    glavni.spremi_naslove(put, SADA + timedelta(hours=7))
+    assert (put / "naslovi/2026-12-27.json").read_text().count("Kasna") == 1
+    stranice["https://a/rss"] = rss()
+    odgovori += [odabir([[0]]), SAZETAK]
+    glavni.pokreni(put, klijent=klijent, sada=SADA + timedelta(days=5))
+    popis = zahtjevi[2][1]["messages"][0]["content"].split("Popis vijesti:")[1]
+    assert "Kasna" in popis and "Stara" not in popis and "Prva" not in popis
+
+    glavni.spremi_naslove(put, SADA + timedelta(days=9))
+    assert not (put / "naslovi/2026-12-27.json").exists()
+
+
+def test_predug_popis(monkeypatch):
+    monkeypatch.setattr(claude, "NAJVISE_ZNAKOVA_POPISA", 1000)
+    vijesti = [dohvat.Vijest(f"r{i}", "u", "arXiv", samo_naslov=True, vrijeme=f"2026-12-{10 + i}") for i in range(20)]
+    vijesti += [dohvat.Vijest(f"n{i}", "u", "A", opis="x" * 300) for i in range(5)]
+    redci = claude.popis_za_odabir(vijesti)
+    assert set(range(20, 25)) < set(redci) and 19 in redci and 0 not in redci
+    assert "x" * 120 in redci[20] and "x" * 121 not in redci[20]
+
+
 def test_nedostupan_izvor(mapa, api):
     put, stranice = mapa
     klijent, odgovori, _ = api
     del stranice["https://b/rss"]
-    odgovori += [(json.dumps({"price": [{"id_vijesti": [0]}]}), "end_turn"), SAZETAK]
+    odgovori += [odabir([[0]]), SAZETAK]
     glavni.pokreni(put, klijent=klijent, sada=SADA)
     assert "nisu bili dostupni: B." in (put / "stranica/index.html").read_text()
     del stranice["https://a/rss"]
