@@ -62,6 +62,7 @@ def procitaj_feed(sadrzaj: bytes, izvor: dict, od: datetime) -> list[Vijest]:
             continue
         vijesti.append(Vijest(naslov, url, izvor["naziv"], cisti_tekst(unos.get("summary", "")),
                               izvor.get("samo_naslovi", False)))
+    log.info("%s: %d novih od %d u feedu", izvor["naziv"], len(vijesti), len(feed.entries))
     return vijesti
 
 
@@ -82,7 +83,6 @@ def dohvati_sve(izvori: list[dict], od: datetime) -> tuple[list[Vijest], list[st
         if vijesti is None:
             nedostupni.append(izvor["naziv"])
             continue
-        log.info("%s: %d novih", izvor["naziv"], len(vijesti))
         for v in vijesti:
             jedinstvene.setdefault(kljuc_urla(v.url), v)
     return list(jedinstvene.values()), nedostupni
