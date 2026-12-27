@@ -41,10 +41,9 @@ izvori:
   - {naziv: Ethereum Research, url: "https://ethresear.ch/latest.rss"}
   - {naziv: Quanta Magazine, url: "https://www.quantamagazine.org/feed/"}
   - {naziv: STAT, url: "https://www.statnews.com/feed/"}
-  - {naziv: FDA, url: "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml"}
   - {naziv: SEC, url: "https://www.sec.gov/news/pressreleases.rss"}
   - {naziv: Federal Reserve, url: "https://www.federalreserve.gov/feeds/press_all.xml"}
   - {naziv: SemiAnalysis, url: "https://newsletter.semianalysis.com/feed"}
-  - {naziv: Import AI, url: "https://importai.substack.com/feed"}
+  - {naziv: Import AI, url: "https://jack-clark.net/feed/"}
   - {naziv: Latent Space, url: "https://www.latent.space/feed"}
   - {naziv: TLDR AI, url: "https://tldr.tech/api/rss/ai"}
