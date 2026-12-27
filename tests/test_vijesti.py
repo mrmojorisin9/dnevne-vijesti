@@ -154,7 +154,8 @@ def test_razdoblje_nakon_preskocenog_dana():
     assert glavni.pocetak_razdoblja(ranije, SADA) == SADA - timedelta(days=2, hours=2)
 
 
-def test_arhiva(tmp_path):
+def test_arhiva(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "netko/vijesti")
     for dan in ("2026-12-26", "2026-12-27"):
         (tmp_path / f"{dan}.json").write_text(json.dumps(
             {"uvod": dan, "vijesti": [], "sto_pratiti_dalje": [], "nedostupni": []}))
@@ -162,3 +163,5 @@ def test_arhiva(tmp_path):
     assert "2026-12-26.html" in (tmp_path / "stranica/index.html").read_text()
     assert "27. prosinca 2026. →" in (tmp_path / "stranica/2026-12-26.html").read_text()
     assert (tmp_path / "stranica/arhiva.html").read_text().count("<li>") == 2
+    assert "https://github.com/netko/vijesti/actions/workflows/dnevni-sazetak.yml" in (
+        tmp_path / "stranica/index.html").read_text()

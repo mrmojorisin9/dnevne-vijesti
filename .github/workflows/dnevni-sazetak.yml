@@ -1,9 +1,6 @@
 name: Dnevni sažetak
 
 on:
-  schedule:
-    - cron: "47 6 * * *"
-      timezone: "Europe/Zagreb"
   workflow_dispatch:
 
 permissions:

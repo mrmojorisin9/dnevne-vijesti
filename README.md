@@ -1,8 +1,14 @@
 # Dnevne vijesti
 
-Svako jutro oko 6:47 (Europe/Zagreb) GitHub Actions dohvaća RSS izvore, Claude odabire 5–10
-najvažnijih vijesti i piše sažetak na hrvatskom, a rezultat se objavljuje kao web-stranica s arhivom.
-Sustav ne ovisi ni o jednom računalu.
+Na zahtjev, GitHub Actions dohvaća RSS izvore, Claude odabire 5–10 najvažnijih vijesti i piše sažetak
+na hrvatskom, a rezultat se objavljuje kao web-stranica s arhivom. Ništa se ne pokreće automatski, a sustav
+ne ovisi ni o jednom računalu.
+
+## Novi sažetak
+
+Na web-stranici klikni **Izradi novi sažetak**, a zatim na GitHubu **Run workflow** (treba prijava na GitHub).
+Kad pokretanje završi, osvježi stranicu. Sažetak obuhvaća vijesti od prethodnog sažetka, najviše tri dana unatrag.
+Ako ga isti dan pokreneš ponovno, novi zamjenjuje raniji.
 
 ## Postavljanje (jednom)
 
@@ -23,12 +29,11 @@ Stranica je zatim na `https://mrmojorisin9.github.io/dnevne-vijesti/`.
 | Odabir vijesti i pisanje sažetka (Claude API) | `vijesti/claude.py` |
 | Izrada web-stranice | `vijesti/prikaz.py` |
 | Izvori, teme, broj vijesti, modeli | `config.yaml` |
-| Raspored i objava | `.github/workflows/dnevni-sazetak.yml` |
+| Pokretanje na zahtjev i objava | `.github/workflows/dnevni-sazetak.yml` |
 
 Sažeci se čuvaju u `sazeci/*.json`. Poveznice na izvore uvijek dolaze iz RSS-a, a ne od modela.
 Ako neki izvor ne radi, sažetak svejedno izlazi, a izvor se navodi u podnožju.
 Ako cijelo pokretanje ne uspije, GitHub šalje e-mail, a stranica zadržava prethodni sažetak.
-GitHub zakazana pokretanja ponekad pokrene sa zakašnjenjem.
 
 ## Trošak
 

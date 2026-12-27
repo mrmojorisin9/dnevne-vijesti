@@ -1,5 +1,6 @@
 """Izrada web-stranice iz spremljenih sažetaka (sazeci/*.json)."""
 import json
+import os
 import shutil
 from datetime import date
 from html import escape
@@ -31,6 +32,15 @@ footer { border-top: 1px solid var(--crta); padding-top: 1rem; }
 """
 
 
+def veza_za_pokretanje() -> str:
+    """Poveznica na gumb Run workflow. Pokrenuti ga može samo vlasnik repozitorija."""
+    repo = os.environ.get("GITHUB_REPOSITORY")  # postavlja GitHub Actions
+    if not repo:
+        return ""
+    url = f"https://github.com/{repo}/actions/workflows/dnevni-sazetak.yml"
+    return f'<a href="{escape(url)}">Izradi novi sažetak</a>'
+
+
 def hrvatski_datum(dan: str) -> str:
     d = date.fromisoformat(dan)
     return f"{d.day}. {MJESECI[d.month - 1]} {d.year}."
@@ -60,6 +70,7 @@ def sazetak_html(dan: str, s: dict, prethodni: str | None, sljedeci: str | None)
         veze.append(f'<a href="{prethodni}.html">← {hrvatski_datum(prethodni)}</a>')
     if sljedeci:
         veze.append(f'<a href="{sljedeci}.html">{hrvatski_datum(sljedeci)} →</a>')
+    veze.append(veza_za_pokretanje())
     dijelovi = [f"<nav>{''.join(veze)}</nav>", f"<h1>{naslov}</h1>", f'<p class="uvod">{escape(s["uvod"])}</p>']
     for v in s["vijesti"]:
         izvori = ", ".join(f'<a href="{escape(i["url"])}" rel="noopener noreferrer">{escape(i["naziv"])}</a>'
