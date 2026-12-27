@@ -10,6 +10,7 @@ import yaml
 from vijesti import __main__ as glavni
 from vijesti import claude, dohvat, prikaz
 
+CIJENE = {"claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-6": [2, 10]}
 SADA = datetime(2026, 12, 27, 5, 47, tzinfo=timezone.utc)
 
 
@@ -33,7 +34,7 @@ def api():
                 "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
                 "content": [{"type": "text", "text": sadrzaj}] if sadrzaj else [],
                 "stop_reason": stop, "stop_sequence": None,
-                "usage": {"input_tokens": 1, "output_tokens": 1}}).encode()
+                "usage": {"input_tokens": 10_000, "output_tokens": 1000}}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(tijelo)))
@@ -53,7 +54,8 @@ def api():
 @pytest.fixture
 def mapa(tmp_path, monkeypatch):
     postavke = {
-        "vremenska_zona": "Europe/Zagreb", "model_odabir": "claude-opus-5-6", "model_sazetak": "claude-opus-5-6",
+        "vremenska_zona": "Europe/Zagreb", "model_odabir": "claude-haiku-5-5", "model_sazetak": "claude-sonnet-5-6",
+        "model_pricuva": "claude-haiku-5-5", "mjesecni_limit_usd": 2.5, "cijene": CIJENE,
         "broj_vijesti": {"najmanje": 1, "najvise": 2}, "teme": "AI",
         "izvori": [{"naziv": "A", "url": "https://a/rss"}, {"naziv": "B", "url": "https://b/rss"}]}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(postavke))
@@ -89,13 +91,16 @@ def test_cijeli_tijek(mapa, api):
     assert "Izmišljena" not in tekst and "Naslov &lt;b&gt;" in tekst
     assert tekst.index('href="https://x.com/2_(a)"') < tekst.index('href="https://www.x.com/1?utm_source=rss"')
     zaglavlja, tijelo = zahtjevi[0]
-    assert tijelo["fallbacks"] == "default" and "output_config" in tijelo
+    assert tijelo["model"] == "claude-haiku-5-5" and "fallbacks" not in tijelo
+    assert zahtjevi[1][1]["model"] == "claude-sonnet-5-6" and zahtjevi[1][1]["fallbacks"] == "default"
     assert "Stara" not in tijelo["messages"][0]["content"]
     assert "opis druge" in zahtjevi[1][1]["messages"][0]["content"]
 
     # Ponovno pokretanje isti dan opet vidi iste vijesti; idući dan ih preskače.
     odgovori += [ODABIR, SAZETAK]
     glavni.pokreni(put, klijent=klijent, sada=SADA + timedelta(minutes=5))
+    zapis = json.loads((put / "sazeci/2026-12-27.json").read_text())
+    assert zapis["trosak_usd"] == pytest.approx(2 * (0.0015 + 0.03))
     with pytest.raises(RuntimeError, match="Nema novih"):
         glavni.pokreni(put, klijent=klijent, sada=SADA + timedelta(days=1))
 
@@ -116,10 +121,32 @@ def test_nedostupan_izvor(mapa, api):
 def test_ponavlja_pa_odustaje(api, los):
     klijent, odgovori, _ = api
     odgovori += [los, ODABIR]
-    assert claude.pitaj(klijent, "claude-opus-5-6", "s", "p", claude.Odabir).price
+    trosak = claude.Trosak({"cijene": CIJENE, "mjesecni_limit_usd": 2.5})
+    poziv = (klijent, trosak, "claude-sonnet-5-6", "s", "p", claude.Odabir, "low", 8000)
+    assert claude.pitaj(*poziv).price
+    assert trosak.pokretanje >= 0.06  # i neuspjeli pokušaj se naplaćuje
     odgovori += [los, los]
     with pytest.raises(RuntimeError):
-        claude.pitaj(klijent, "claude-opus-5-6", "s", "p", claude.Odabir)
+        claude.pitaj(*poziv)
+
+
+@pytest.mark.parametrize("potroseno,model", [(2.0, "claude-sonnet-5-6"), (2.45, "claude-haiku-5-5"), (2.5, None)])
+def test_mjesecni_limit(mapa, api, potroseno, model):
+    put, _ = mapa
+    klijent, odgovori, zahtjevi = api
+    (put / "sazeci").mkdir()
+    for dan, iznos in (("2026-11-30", 9), ("2026-12-26", potroseno)):  # prošli mjesec se ne broji
+        (put / f"sazeci/{dan}.json").write_text(json.dumps({
+            "vrijeme": f"{dan}T05:47:00+00:00", "uvod": "", "vijesti": [], "sto_pratiti_dalje": [],
+            "nedostupni": [], "trosak_usd": iznos}))
+    odgovori += [ODABIR, SAZETAK]
+    if model:
+        glavni.pokreni(put, klijent=klijent, sada=SADA)
+        assert zahtjevi[1][1]["model"] == model
+    else:
+        with pytest.raises(claude.LimitDosegnut):
+            glavni.pokreni(put, klijent=klijent, sada=SADA)
+        assert not zahtjevi
 
 
 def test_razdoblje_nakon_preskocenog_dana():

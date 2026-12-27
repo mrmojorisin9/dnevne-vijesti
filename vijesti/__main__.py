@@ -45,11 +45,16 @@ def pokreni(mapa: Path, samo_dohvat: bool = False, klijent=None, sada: datetime 
     if not vijesti:
         raise RuntimeError("Nema novih vijesti.")
 
+    # Današnji raniji pokušaji također su potrošili novac.
+    potroseno = {p.stem: json.loads(p.read_text(encoding="utf-8")).get("trosak_usd", 0)
+                 for p in sazeci.glob(f"{danas[:7]}-*.json")}
+    trosak = claude.Trosak(postavke, sum(potroseno.values()))
     klijent = klijent or claude.novi_klijent()
-    price = claude.odaberi(klijent, postavke, vijesti, [v["naslov"] for s in ranije for v in s["vijesti"]])
+    price = claude.odaberi(klijent, trosak, postavke, vijesti,
+                           [v["naslov"] for s in ranije for v in s["vijesti"]])
     if not price:
         raise RuntimeError("Nijedna vijest nije odabrana.")
-    sazetak, izvori = claude.napisi(klijent, postavke, price)
+    sazetak, izvori = claude.napisi(klijent, trosak, postavke, price)
 
     zapis = {
         "vrijeme": sada.isoformat(),
@@ -59,11 +64,14 @@ def pokreni(mapa: Path, samo_dohvat: bool = False, klijent=None, sada: datetime 
                     for s, iz in zip(sazetak.vijesti, izvori)],
         "sto_pratiti_dalje": sazetak.sto_pratiti_dalje[:3],
         "nedostupni": nedostupni,
+        "trosak_usd": round(potroseno.get(danas, 0) + trosak.pokretanje, 5),
     }
     sazeci.mkdir(exist_ok=True)
     (sazeci / f"{danas}.json").write_text(json.dumps(zapis, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     izradi_stranicu(sazeci, mapa / "stranica")
     log.info("Sažetak je spremljen: sazeci/%s.json", danas)
+    log.info("Trošak: %.4f USD danas, %.2f USD ovaj mjesec (limit %.2f)",
+             trosak.pokretanje, trosak.ranije + trosak.pokretanje, trosak.limit)
 
 
 if __name__ == "__main__":

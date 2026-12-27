@@ -2,8 +2,19 @@
 vremenska_zona: Europe/Zagreb
 
 # Model za odabir vijesti i model za pisanje sažetka.
-model_odabir: claude-opus-5-6
-model_sazetak: claude-opus-5-6
+# Pričuvni model piše sažetak kad se potrošnja približi mjesečnom limitu.
+model_odabir: claude-haiku-5-5
+model_sazetak: claude-sonnet-5-6
+model_pricuva: claude-haiku-5-5
+
+# Limit je bez poreza: 2,50 USD i 25 % PDV-a ostaje oko ili ispod 3 eura.
+# Kad ni pričuvni model ne stane u limit, sažetka nema do idućeg mjeseca.
+mjesecni_limit_usd: 2.5
+
+# USD za milijun tokena [ulaz, izlaz]: https://platform.claude.com/docs/en/about-claude/pricing
+cijene:
+  claude-haiku-5-5: [0.10, 0.50]
+  claude-sonnet-5-6: [2.00, 10.00]
 
 broj_vijesti: {najmanje: 5, najvise: 10}
 

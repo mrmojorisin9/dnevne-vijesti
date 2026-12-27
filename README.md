@@ -30,7 +30,12 @@ Ako neki izvor ne radi, sažetak svejedno izlazi, a izvor se navodi u podnožju.
 Ako cijelo pokretanje ne uspije, GitHub šalje e-mail, a stranica zadržava prethodni sažetak.
 GitHub zakazana pokretanja ponekad pokrene sa zakašnjenjem.
 
-Claude Opus 5.6 traži da Anthropic podatke iz poziva čuva 30 dana. Šalju se samo javne vijesti.
+## Trošak
+
+Vijesti odabire Claude Haiku 5.5, a sažetak piše Claude Sonnet 5.6. Svaki sažetak bilježi svoj trošak, a
+`mjesecni_limit_usd` u `config.yaml` ograničava mjesečni zbroj: blizu limita sažetak piše jeftiniji Haiku, a kad
+ni on ne stane, sustav do kraja mjeseca ne zove Claude. Pokretanja koja se prekinu greškom ne ulaze u zbroj, pa u
+Claude Consoleu isključi automatsku nadoplatu (auto-reload): tada se ne može potrošiti više od uplaćenog.
 
 ## Lokalno pokretanje
 

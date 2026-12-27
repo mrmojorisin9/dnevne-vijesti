@@ -88,7 +88,7 @@ def dohvati_sve(izvori: list[dict], od: datetime) -> tuple[list[Vijest], list[st
     return list(jedinstvene.values()), nedostupni
 
 
-def tekst_clanka(vijest: Vijest, najvise_znakova: int = 6000) -> str:
+def tekst_clanka(vijest: Vijest, najvise_znakova: int = 2500) -> str:
     """Tekst članka, ili opis iz RSS-a ako stranica nije dostupna (npr. pretplata)."""
     try:
         tekst = trafilatura.extract(preuzmi(vijest.url)) or ""
