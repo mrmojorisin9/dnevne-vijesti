@@ -1,0 +1,24 @@
+name: Provjera
+
+on:
+  push:
+    paths-ignore: ["sazeci/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provjera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - name: Dohvat stvarnih izvora (bez poziva Claudeu)
+        run: python -m vijesti --samo-dohvat

@@ -1,0 +1,23 @@
+# Postavke dnevnog sažetka. Izvore i teme mijenjaj ovdje, kod ne treba dirati.
+vremenska_zona: Europe/Zagreb
+
+# Model za odabir vijesti i model za pisanje sažetka.
+model_odabir: claude-opus-5-6
+model_sazetak: claude-opus-5-6
+
+broj_vijesti: {najmanje: 5, najvise: 10}
+
+teme: >
+  tehnologija i inovacije, umjetna inteligencija, velike tehnološke kompanije,
+  makroekonomija SAD-a, regulacija tehnologije
+
+# samo_naslovi: za izvore s jako puno objava (arXiv) u odabir idu samo naslovi.
+izvori:
+  - {naziv: Hacker News, url: "https://news.ycombinator.com/rss"}
+  - {naziv: "Hacker News (100+ bodova)", url: "https://hnrss.org/newest?points=100"}
+  - {naziv: arXiv cs.AI, url: "https://rss.arxiv.org/rss/cs.AI", samo_naslovi: true}
+  - {naziv: arXiv cs.LG, url: "https://rss.arxiv.org/rss/cs.LG", samo_naslovi: true}
+  - {naziv: MIT Technology Review, url: "https://www.technologyreview.com/topnews.rss"}
+  - {naziv: Techmeme, url: "https://www.techmeme.com/feed.xml"}
+  - {naziv: OpenAI, url: "https://openai.com/news/rss.xml"}
+  - {naziv: Google DeepMind, url: "https://deepmind.google/blog/rss.xml"}
