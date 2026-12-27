@@ -1,0 +1,107 @@
+{
+ "vrijeme": "2026-12-27T20:11:07.052085+00:00",
+ "uvod": "Danas se ističe sigurnosna strana umjetne inteligencije: prijavljeni su napadi uz pomoć AI alata na zdravstveni i platni sustav, a Google uvodi zaštite kako se Gemini ne bi koristio za razbijanje kriptografije. Istodobno se u SAD-u predlaže provjera identiteta za preuzimanje određenih AI modela, a zaljevske države suočavaju se sa strožim američkim kontrolama čipova.",
+ "vijesti": [
+  {
+   "naslov": "Google ograničava korištenje Geminija za razbijanje kriptografije",
+   "sazetak": "Google uvodi zaštite u modele Gemini Carbon i Neon te najavljuje izričitu zabranu njihove upotrebe za slabljenje široko korištene kriptografije, koja štiti komunikacije, financijske sustave i softver. Kao razlog navodi da umjetna inteligencija ubrzava rizik od probijanja nekih kriptografskih sustava. Prema Googleu, ograničenja bi trebala pogoditi mali broj vrlo specifičnih zahtjeva, a stručnjaci za obranu i dalje će moći koristiti Gemini, primjerice za prelazak na postkvantnu enkripciju, otpornu na napade kvantnim računalima.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p9#a261227p9"
+    },
+    {
+     "naziv": "Hacker News",
+     "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+    }
+   ]
+  },
+  {
+   "naslov": "Napad AI alatom poremetio rad zdravstvenog sustava na Floridi",
+   "sazetak": "Orlando Health potvrdio je da je zbog napada uz pomoć AI alata ARTEX 20. prosinca isključio dio informatičkih sustava, pa je osoblje moralo koristiti olovku i papir. Slučaj pokazuje da takvi napadi mogu izravno poremetiti rad zdravstvenih ustanova. Financial Times, pozivajući se na stručnjake, piše i da su tvrtke za odgovor na kibernetičke incidente, poput CrowdStrikea, iznimno opterećene dok se banke bore s napadima potaknutima umjetnom inteligencijom.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p10#a261227p10"
+    }
+   ]
+  },
+  {
+   "naslov": "Prijedlog zakona u SAD-u: provjera identiteta za preuzimanje AI modela",
+   "sazetak": "Dvostranački prijedlog TRACE Act obvezao bi platforme poput Hugging Facea i GitHuba da registriraju korisnike koji učitavaju ili preuzimaju određene AI modele i alate podrijetlom iz stranih subjekata koji izazivaju zabrinutost. Od korisnika bi se prikupljali osobni podaci, a oni koji učitavaju modele morali bi dokazati identitet službenim dokumentima. Protivnici upozoravaju na stvaranje baza osjetljivih podataka, ugrožavanje anonimnog istraživanja i prednost za komercijalne pružatelje AI usluga.",
+   "izvori": [
+    {
+     "naziv": "Hacker News (100+ bodova)",
+     "url": "https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models"
+    }
+   ]
+  },
+  {
+   "naslov": "Zaljevskim državama prijete i napadi i stroža kontrola čipova",
+   "sazetak": "Prema New York Timesu, Ujedinjeni Arapski Emirati i druge zaljevske države nakon iranskih napada razmatraju podzemne podatkovne centre i tehnologiju za obranu od dronova. Sada se suočavaju i sa strožim američkim kontrolama izvoza čipova. To bi moglo ugroziti njihove ambicije u području umjetne inteligencije.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p8#a261227p8"
+    }
+   ]
+  },
+  {
+   "naslov": "Hakeri uz pomoć AI alata napali kineske platne tvrtke",
+   "sazetak": "Prema pisanju Caixina, koje prenosi Bloomberg, hakeri su AI alatima napali račune za namiru povezane s više od 50 kineskih nebankovnih pružatelja platnih usluga. Jedna je tvrtka izgubila nekoliko milijuna juana. Slučaj upućuje na to da je platna infrastruktura izložena napadima potpomognutima umjetnom inteligencijom.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p5#a261227p5"
+    }
+   ]
+  },
+  {
+   "naslov": "Nvidijini AI čipovi troše sve veći dio proizvodnih kapaciteta",
+   "sazetak": "Prema procjeni organizacije Epoch, Nvidijini vodeći AI čipovi koriste 6–9 % svjetskih EUV kapaciteta, u usporedbi s 1 % 2023. godine. EUV je tehnologija kojom se ekstremnim ultraljubičastim svjetlom ispisuju vrlo sitni sklopovi na čipovima. Analiza obuhvaća logičke dijelove i brzu memoriju, a dio procjena koji se proteže do sredine 2027. temelji se na prognozama prodaje.",
+   "izvori": [
+    {
+     "naziv": "Hacker News",
+     "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share"
+    }
+   ]
+  },
+  {
+   "naslov": "SK Hynix ranije pokrenuo masovnu proizvodnju memorije HBM4E",
+   "sazetak": "SK Hynix objavio je da je prije roka počeo masovno proizvoditi osmoslojnu verziju memorije HBM4E kapaciteta 32 GB. Riječ je o novoj generaciji memorije visoke propusnosti, koja vrlo brzo prenosi velike količine podataka. Bloomberg taj potez stavlja u kontekst sve jačeg natjecanja sa Samsungom.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p1#a261227p1"
+    }
+   ]
+  },
+  {
+   "naslov": "AI modeli dosegnuli 100 % na testu ARC-AGI-3",
+   "sazetak": "New York Times navodi da su najbolji rezultati na testu ARC-AGI-3 porasli s 0,5 % u ožujku, kada je test predstavljen, na 100 % izlaskom modela GPT-6 Astra. Test se sastoji od igara zagonetki koje provjeravaju sposobnost AI agenata da rješavaju probleme. Rezultat pokazuje vrlo brz napredak na ovom mjerilu.",
+   "izvori": [
+    {
+     "naziv": "Techmeme",
+     "url": "https://www.techmeme.com/261227/p6#a261227p6"
+    }
+   ]
+  },
+  {
+   "naslov": "Novi napadi na skraćene verzije algoritma SHA-512",
+   "sazetak": "Dvoje autora u još nerecenziranom radu opisuje prve praktične kolizije za SHA-512 skraćen na 37 i 38 koraka, uz standardne početne vrijednosti. Kolizija znači da dva različita ulaza daju isti digitalni otisak. Rezultati se odnose na verzije sa smanjenim brojem koraka i služe procjeni preostale sigurnosne rezerve algoritma, a ne pokazuju da je puni SHA-512 probijen.",
+   "izvori": [
+    {
+     "naziv": "Hacker News",
+     "url": "https://eprint.iacr.org/2026/3595"
+    }
+   ]
+  }
+ ],
+ "sto_pratiti_dalje": [
+  "Hoće li TRACE Act napredovati u Kongresu i hoće li se mijenjati zbog prigovora zagovornika digitalnih prava.",
+  "Kako će Googleove nove zaštite u praksi utjecati na legitimna sigurnosna istraživanja i obrazovanje.",
+  "Hoće li se pojaviti novi podaci o napadima uz pomoć AI alata na zdravstvene i financijske ustanove."
+ ],
+ "nedostupni": [],
+ "trosak_usd": 0.04474
+}
